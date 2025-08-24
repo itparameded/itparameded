@@ -1,0 +1,58 @@
+ <!-- INDEX.HTML -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JojoMart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <h1>JojoMart</h1>
+        <a href="cart.html" class="cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cart-count">0</span>
+        </a>
+        
+    </header>
+
+    <main>
+        <!-- Image Carousel -->
+        <div class="carousel">
+            <img src="1.jpg" alt="Polo Paramedic" class="carousel-img active">
+            <img src="2.jpg" alt="Polo Paramedic" class="carousel-img">
+            <button class="prev" onclick="prevSlide()">❮</button>
+            <button class="next" onclick="nextSlide()">❯</button>
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+            <p class="product-name">Polo Paramedic Student</p>
+            <p class="product-price">฿299</p>
+        </div>
+
+        <!-- Size Selection -->
+        <div class="selection">
+            <p onclick="selectSize('S')">S</p>
+            <p onclick="selectSize('M')">M</p>
+            <p onclick="selectSize('L')">L</p>
+            <p onclick="selectSize('XL')">XL</p>
+            <p onclick="selectSize('2XL')">2XL</p>
+            <p onclick="selectSize('3XL')">3XL</p>
+            <p onclick="selectSize('4XL')">4XL</p>
+        </div>
+
+        <!-- Quantity and Add to Cart -->
+        <div class="add-cart">
+            <input type="number" id="quantity" min="1" value="1">
+            <button onclick="addToCart()">Add to Cart</button>
+            
+        </div>
+    </main>
+
+    <script src="index.js"></script>
+</body>
+</html>

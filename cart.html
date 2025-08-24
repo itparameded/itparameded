@@ -1,0 +1,193 @@
+ <!-- CART.HTML -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart - JojoMart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cart-page {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart-item span {
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .cart-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .cart-actions button {
+      background: #6a1b9a;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cart-actions button:hover {
+      background: #4a0072;
+    }
+
+    .remove {
+      background: #e53935;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    .remove:hover {
+      background: #c62828;
+    }
+
+    .total {
+      text-align: right;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #333;
+    }
+
+    .checkout {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #6a1b9a;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .checkout:hover {
+      background: #4a0072;
+    }
+
+    /* ถ้าไม่มีสินค้า */
+    .empty {
+      text-align: center;
+      font-size: 18px;
+      padding: 30px;
+      color: #777;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        color: white;
+        background: #4a0072;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+    .back-btn:hover {
+        background: #2a003f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="back-btn">< Back</a>
+    <h1>Your Cart</h1>
+  </header>
+
+  <main class="cart-page">
+    <div id="cart-items"></div>
+    <p class="total">Total: ฿<span id="total-price">0</span></p>
+    <button class="checkout" onclick="checkout()">Proceed to Checkout</button>
+  </main>
+<script src="src/priceList.js"></script>
+  <script>
+    function loadCart() {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const cartItems = document.getElementById('cart-items');
+      cartItems.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        const price = PRICE_LIST[item.size] || 0;
+        const itemTotal = price * item.qty;
+        total += itemTotal;
+
+        cartItems.innerHTML += `
+          <div class="cart-item">
+            <span>${item.name}</span>
+            <span>Size: ${item.size}</span>
+            <div class="cart-actions">
+              <button onclick="updateQty(${index}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button onclick="updateQty(${index}, 1)">+</button>
+            </div>
+            <span>฿${itemTotal}</span>
+            <button class="remove" onclick="removeItem(${index})">X</button>
+          </div>
+        `;
+      });
+
+      document.getElementById('total-price').textContent = total;
+    }
+
+    function updateQty(index, change) {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart[index].qty += change;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCart();
+    }
+
+    function removeItem(index) {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCart();
+    }
+
+    function checkout() {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      if (cart.length === 0) {
+        alert("ไม่มีสินค้าในตะกร้า");
+        return;
+      }
+
+      // ไปหน้า payment.html
+      window.location.href = "payment.html";
+    }
+
+
+    loadCart();
+  </script>
+
+  
+
+</body>
+</html>

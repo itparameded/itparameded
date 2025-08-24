@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - JojoMart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .payment-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 25px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+
+        .summary-box {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box h2 {
+            margin-top: 0;
+            color: #6a1b9a;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+            text-align: right;
+            color: #e91e63;
+        }
+
+        .form-section h2 {
+            color: #6a1b9a;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .form-group input[type="file"] {
+            padding: 3px;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .qr-section img {
+            max-width: 250px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .qr-section p {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .payment-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .payment-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .check-slip {
+            background-color: #6a1b9a;
+            color: white;
+        }
+        
+        .check-slip:hover {
+            background-color: #4a0072;
+        }
+
+        .submit-payment {
+            background-color: #e91e63;
+            color: white;
+        }
+
+        .submit-payment:hover {
+            background-color: #c2185b;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: #4a0072;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #2a003f;
+        }
+
+        #status-overlay {
+    display: none;
+    position: fixed;
+    top:0; left:0; width:100%; height:100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 18px;
+}
+
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #e91e63;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+#status-btn {
+    margin-top: 15px;
+    padding: 8px 16px;
+    border:none;
+    border-radius: 6px;
+    background-color:#6a1b9a;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+#status-btn:hover {
+    background-color:#4a0072;
+}
+
+
+    </style>
+</head>
+<body>
+
+
+<!-- Loading / Status Overlay -->
+<div id="status-overlay" style="display:none;">
+    <div class="spinner"></div>
+    <p id="status-text">กำลังดำเนินการ... กรุณารอสักครู่</p>
+    <button id="status-btn" style="display:none;" onclick="confirmStatus()">OK</button>
+</div>
+
+
+    <header>
+        <a href="cart.html" class="back-btn">< Back</a>
+        <h1>Payment</h1>
+    </header>
+
+    <main class="payment-container">
+        <div class="summary-box">
+            <h2>Order Summary</h2>
+            <div id="payment-summary-items"></div>
+            <div class="summary-total">Total: ฿<span id="payment-total-price">0</span></div>
+        </div>
+
+        <div class="form-section">
+            <h2>Payment Details</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="firstName">First Name <span style="color:red;">*</span></label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name <span style="color:red;">*</span></label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentId">Student ID (Optional)</label>
+                    <input type="text" id="studentId" name="studentId">
+                </div>
+            </form>
+        </div>
+
+        <div class="qr-section">
+            <h2>Scan to Pay</h2>
+           <!---<img src="qr-placeholder.png" alt="Payment QR Code">--> 
+           <img id="imgqr" src="" style="width: 500px; object-fit: contain;">
+            <p>Please scan the QR code to complete your payment.</p>
+            <p>Name: นายกฤษฎา ม้วนโคกสูง</p>
+        </div>
+
+
+
+        <div class="form-section">
+            <h2>Upload Payment Slip</h2>
+            <div class="form-group">
+                <label for="slipUpload">Upload Slip Image <span style="color:red;">*</span></label>
+                <input type="file" id="slipUpload" name="slipUpload" accept="image/*" required>
+            </div>
+        </div>
+
+        <div class="payment-buttons">
+            <button class="check-slip" onclick="checkSlip()">Check Slip</button>
+            <button class="submit-payment" onclick="submitPayment()">Submit</button>
+        </div>
+
+    </main>
+    <script src="src/priceList.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPaymentSummary();
+        });
+
+        function loadPaymentSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const summaryItems = document.getElementById('payment-summary-items');
+            summaryItems.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                summaryItems.innerHTML = `<p class="empty">Your cart is empty.</p>`;
+                document.querySelector('.payment-buttons').style.display = 'none';
+                return;
+            }
+
+            cart.forEach(item => {
+                const price = PRICE_LIST[item.size] || 0;
+                const itemTotal = price * item.qty;
+                total += itemTotal;
+                summaryItems.innerHTML += `
+                    <div class="summary-item">
+                        <span>${item.name} (${item.size}, x${item.qty})</span>
+                        <span>฿${itemTotal}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('payment-total-price').textContent = total;
+        }
+        
+        function checkSlip() {
+            alert("This function will be used to verify the payment slip in the future.");
+        }
+
+async function submitPayment() {
+    const firstName = document.getElementById('firstName').value;
+    const lastName = document.getElementById('lastName').value;
+    const studentId = document.getElementById('studentId').value;
+    const totalPrice = document.getElementById('payment-total-price').textContent;
+    const slipFile = document.getElementById('slipUpload').files[0];
+
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+    if (!firstName || !lastName) {
+        alert("Please fill in your First Name and Last Name.");
+        return;
+    }
+    if (!slipFile) {
+        alert("Please upload your payment slip.");
+        return;
+    }
+
+    let orderText = cart.map(item => `${item.size} x${item.qty}`).join(", ");
+
+    // แสดง overlay + spinner
+// แสดง overlay + spinner
+const overlay = document.getElementById('status-overlay');
+const statusText = document.getElementById('status-text');
+const statusBtn = document.getElementById('status-btn');
+overlay.style.display = 'flex';
+statusText.textContent = "กำลังดำเนินการ... กรุณารอสักครู่ ห้ามปิดหน้าต่างนี้ไปไหน";
+statusBtn.style.display = 'none';
+
+
+    const reader = new FileReader();
+    reader.onload = async function() {
+        const base64 = reader.result.split(",")[1];
+
+        const formData = new URLSearchParams();
+        formData.append("firstname", firstName);
+        formData.append("lastname", lastName);
+        formData.append("studentid", studentId);
+        formData.append("order", orderText);
+        formData.append("totalPrice", totalPrice);
+        formData.append("filename", slipFile.name);
+        formData.append("mimetype", slipFile.type);
+        formData.append("image", base64);
+
+        try {
+            const response = await fetch("https://script.google.com/macros/s/AKfycbzQYzt7poJPZam6epHPvsln8eLw35c6LV61wm--1QK_KbXfP9If483Qk19hg06vmGs/exec", {
+                method: "POST",
+                body: formData
+            });
+            const result = await response.text();
+
+            // เปลี่ยนข้อความ overlay เป็น success
+            statusText.textContent = result === "SUCCESS" ? "ส่งข้อมูลเรียบร้อย!" : "เกิดข้อผิดพลาด: " + result;
+            statusBtn.style.display = 'block';
+
+            // เก็บ flag ว่า redirect หลังปิดปุ่ม
+            window.paymentSuccess = (result === "SUCCESS");
+
+        } catch(err) {
+            statusText.textContent = "Submit failed: " + err;
+            statusBtn.style.display = 'block';
+            window.paymentSuccess = false;
+        }
+    };
+    reader.readAsDataURL(slipFile);
+}
+
+// ปุ่ม OK overlay
+function confirmStatus() {
+    document.getElementById('status-overlay').style.display = 'none';
+    if(window.paymentSuccess) {
+        localStorage.removeItem('cart');
+        window.location.href = 'index.html';
+    }
+}
+
+
+    </script>
+    <script src="src/payment.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script>
+  function loadPaymentSummary() {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const summaryItems = document.getElementById('payment-summary-items');
+      summaryItems.innerHTML = '';
+      let total = 0;
+
+      if(cart.length === 0) {
+          summaryItems.innerHTML = '<p class="empty">Your cart is empty.</p>';
+          document.querySelector('.payment-buttons').style.display = 'none';
+          return;
+      }
+
+      cart.forEach(item => {
+          const price = PRICE_LIST[item.size] || 0;
+          const itemTotal = price * item.qty;
+          total += itemTotal;
+
+          summaryItems.innerHTML += `
+              <div class="summary-item">
+                  <span>${item.name} (${item.size}, x${item.qty})</span>
+                  <span>฿${itemTotal}</span>
+              </div>
+          `;
+      });
+
+      document.getElementById('payment-total-price').textContent = total;
+      genQR(total); // เรียก generate QR
+  }
+
+function genQR(total) {
+$.ajax({
+    method: 'post',
+    url: 'http://localhost:3000/generateQR', // Node server ต้องรันอยู่
+    contentType: 'application/json',
+    data: JSON.stringify({ amount: total }),
+    success: function (res) {
+        if (res.RespCode === 200) {
+            $('#imgqr').attr('src', res.Result);
+        } else {
+            alert("QR generate error");
+        }
+    },
+    error: function () {
+        alert("Server error: cannot generate QR");
+    }
+});
+
+}
+
+    </script>
+</body>
+</html>
